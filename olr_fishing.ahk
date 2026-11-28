@@ -171,22 +171,22 @@ FishTimer() {
 ScanPass() {
     global BuffText, BuffErr, RestUntil, LastBuff
     global ErrorText, ErrorErr
-    for _, i in [4, 5] {
-        if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
-            LogAction(i, fx, fy, "p1")
-            DoBuffAction(i)
-            return true
-        }
-    }
     if (FindError(&ex, &ey)) {
         for _, i in [4, 5, 1, 2, 3] {
             if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
-                LogAction(i, fx, fy, "p2")
+                LogAction(i, fx, fy, "p1")
                 DoBuffAction(i)
                 return true
             }
         }
         return false
+    }
+    for _, i in [4, 5] {
+        if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
+            LogAction(i, fx, fy, "p2")
+            DoBuffAction(i)
+            return true
+        }
     }
     for _, i in [1, 2, 3] {
         if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
