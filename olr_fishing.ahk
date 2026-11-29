@@ -73,13 +73,15 @@ RestLong := 5100
 
 MemX := [-1, -1, -1, -1, -1]
 MemY := [-1, -1, -1, -1, -1]
+MemBloodX := -1
+MemBloodY := -1
 
 SetTimer(FishTimer1, ScanMs)
 SetTimer(StartFishTimer2, -2)
 SetTimer(StartFishTimer3, -5)
 SetTimer(StartFishTimer4, -7)
 
-SetTimer(BloodCheck, 500)
+SetTimer(BloodCheck, 60000)
 
 FishTimer1() {
     FishTimer()
@@ -119,19 +121,31 @@ SC029:: {
 BloodCheck() {
     global MasterOn, FishingOn, BloodText, BloodErr
     global BloodRX1, BloodRX2, BloodRY1, BloodRY2
-    global RestUntil
+    global RestUntil, MemBloodX, MemBloodY, NearR
     if (!MasterOn) {
         return
     }
-    bx1 := Round(A_ScreenWidth * BloodRX1)
-    by1 := Round(A_ScreenHeight * BloodRY1)
-    bx2 := Round(A_ScreenWidth * BloodRX2)
-    by2 := Round(A_ScreenHeight * BloodRY2)
     bx := 0
     by := 0
     matches := ""
-    try matches := FindText(&bx, &by, bx1, by1, bx2, by2, BloodErr, BloodErr, BloodText)
+    if (MemBloodX >= 0) {
+        x1 := Max(MemBloodX - NearR - 16, 0)
+        y1 := Max(MemBloodY - NearR - 16, 0)
+        x2 := Min(MemBloodX + NearR + 16, A_ScreenWidth)
+        y2 := Min(MemBloodY + NearR + 16, A_ScreenHeight)
+        try matches := FindText(&bx, &by, x1, y1, x2, y2, BloodErr, BloodErr, BloodText)
+    } else {
+        bx1 := Round(A_ScreenWidth * BloodRX1)
+        by1 := Round(A_ScreenHeight * BloodRY1)
+        bx2 := Round(A_ScreenWidth * BloodRX2)
+        by2 := Round(A_ScreenHeight * BloodRY2)
+        try matches := FindText(&bx, &by, bx1, by1, bx2, by2, BloodErr, BloodErr, BloodText)
+    }
     found := IsObject(matches) && matches.Length > 0
+    if (found) {
+        MemBloodX := bx
+        MemBloodY := by
+    }
     if (found && !FishingOn) {
         FishingOn := true
         ShowTip("发现血条，钓鱼功能开启")
