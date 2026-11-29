@@ -81,7 +81,7 @@ SetTimer(StartFishTimer2, -2)
 SetTimer(StartFishTimer3, -5)
 SetTimer(StartFishTimer4, -7)
 
-SetTimer(BloodCheck, 60000)
+SetTimer(BloodCheck, 500)
 
 FishTimer1() {
     FishTimer()
@@ -149,11 +149,13 @@ BloodCheck() {
     if (found && !FishingOn) {
         FishingOn := true
         ShowTip("发现血条，钓鱼功能开启")
+        SetTimer(BloodCheck, 60000)
     } else if (!found && FishingOn) {
         FishingOn := false
         RestUntil := [0, 0, 0, 0, 0]
         ShowTip("血条消失，钓鱼功能关闭")
         PlayBloodGone()
+        SetTimer(BloodCheck, 500)
     }
 }
 
