@@ -62,6 +62,11 @@ ErrorText := "|<buff4s_error>*80$32.zzzzzk0000A00001TzzzyLzzzzZzzzztTzzzyLzzzzZz
 ErrorErr := 0.1
 Disc6 := "|<disc6>*80$12.zwzwzwzw0Q0Q0Q0Q0Q0w0w0wU"
 Disc8 := "|<disc8>*80$12.zwswnwrwDwTwzwzwTwTwDw7wU"
+Disc4_48 := "|<disc4_48>*80$12.zzUT0DUbTrzrzvzvzxzxzwzyU"
+Disc8_48 := "|<disc8_48>*80$12.yDwzxznzrzTzDz7z7z3z1zwzU"
+Disc4F3 := "|<disc4f3>*80$12.zy0y0S1CzizizqzqzuzuzszwU"
+Disc4F4 := "|<disc4f4>*80$12.ly0S0S1CzCxYIazm2G48ccvMU"
+Disc8F := "|<disc8f>*80$12.y7QndvlT3h4vCH5B2P1318sWU"
 
 BloodRX1 := 0.30
 BloodRX2 := 0.70
@@ -189,7 +194,7 @@ ScanPass() {
     global ErrorText, ErrorErr
     if (FindError(&ex, &ey)) {
         for _, i in [4, 5, 1, 2, 3] {
-            if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 5 || IsReallyEight(fx, fy))) {
+            if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 5 || IsReallyEight(fx, fy)) && (i != 1 || IsReallyFour(fx, fy)) && (i != 2 || IsReallyFive(fx, fy))) {
                 LogAction(i, fx, fy, "p1")
                 DoBuffAction(i)
                 return true
@@ -205,7 +210,7 @@ ScanPass() {
         }
     }
     for _, i in [1, 2, 3] {
-        if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
+        if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 1 || IsReallyFour(fx, fy)) && (i != 2 || IsReallyFive(fx, fy))) {
             pr := (i != LastBuff) ? "p3" : "p4"
             LogAction(i, fx, fy, pr)
             DoBuffAction(i)
@@ -322,20 +327,70 @@ IsNearBadSpot(x, y) {
     return false
 }
 
+DiscHit(patterns, x1, y1, x2, y2) {
+    dx := 0
+    dy := 0
+    for _, pat in patterns {
+        found := 0
+        try found := FindText(&dx, &dy, x1, y1, x2, y2, 0.3, 0.3, pat)
+        if (IsObject(found) && found.Length > 0) {
+            return true
+        }
+    }
+    return false
+}
+
 IsReallyEight(fx, fy) {
-    global Disc8, Disc6
+    global Disc8, Disc6, Disc8_48, Disc8F, Disc4_48, Disc4F3, Disc4F4
     x1 := fx + 1
     y1 := fy - 17
     x2 := fx + 18
     y2 := fy
-    dx := 0
-    dy := 0
-    try found8 := FindText(&dx, &dy, x1, y1, x2, y2, 0.3, 0.3, Disc8)
-    if (IsObject(found8) && found8.Length > 0) {
+    if (DiscHit([Disc8], x1, y1, x2, y2)) {
         return true
     }
-    try found6 := FindText(&dx, &dy, x1, y1, x2, y2, 0.3, 0.3, Disc6)
-    if (IsObject(found6) && found6.Length > 0) {
+    if (DiscHit([Disc6], x1, y1, x2, y2)) {
+        return false
+    }
+    x1 := fx - 1
+    y1 := fy - 16
+    x2 := fx + 16
+    y2 := fy + 1
+    if (DiscHit([Disc8_48, Disc8F], x1, y1, x2, y2)) {
+        return true
+    }
+    if (DiscHit([Disc4_48, Disc4F3, Disc4F4], x1, y1, x2, y2)) {
+        return false
+    }
+    return true
+}
+
+IsReallyFour(fx, fy) {
+    global Disc4_48, Disc4F3, Disc4F4, Disc8_48, Disc8F
+    x1 := fx - 1
+    y1 := fy - 16
+    x2 := fx + 16
+    y2 := fy + 1
+    if (DiscHit([Disc4_48, Disc4F3, Disc4F4], x1, y1, x2, y2)) {
+        return true
+    }
+    if (DiscHit([Disc8_48, Disc8F], x1, y1, x2, y2)) {
+        return false
+    }
+    return true
+}
+
+IsReallyFive(fx, fy) {
+    global BuffNum7Top
+    x1 := fx - 19
+    y1 := fy - 19
+    x2 := fx + 18
+    y2 := fy - 2
+    dx := 0
+    dy := 0
+    found := 0
+    try found := FindText(&dx, &dy, x1, y1, x2, y2, 0.3, 0.3, BuffNum7Top)
+    if (IsObject(found) && found.Length > 0) {
         return false
     }
     return true
