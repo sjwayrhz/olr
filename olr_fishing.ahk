@@ -68,8 +68,8 @@ BloodRY2 := 0.20
 
 BloodText := "|<buff_blood>*125$32.0000000000000M1z07zzzk1zzzw0zzzz0Tzzzk7zzzw0zzzz00zzzk0Dzzw00000U"
 BloodErr := 0.1
-RestShort := 2900
-RestLong := 5100
+RestShort := 3000
+RestLong := 5000
 
 MemX := [-1, -1, -1, -1, -1]
 MemY := [-1, -1, -1, -1, -1]
@@ -105,7 +105,7 @@ StartFishTimer4() {
     SetTimer(FishTimer4, ScanMs)
 }
 
-SC029:: {
+Numpad9:: {
     global MasterOn, FishingOn, RestUntil, LastBuff
     MasterOn := !MasterOn
     if (!MasterOn) {
