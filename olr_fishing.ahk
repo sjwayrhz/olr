@@ -10,10 +10,6 @@ global Scanning := false
 global RestUntil := [0, 0, 0, 0, 0]
 global ProtectUntil := 0
 global LastBuff := 0
-global ScanCount := 0
-global ScanTotal := 0
-global ScanMin := 999999
-global ScanMax := 0
 
 ErrNum4 := 0.2
 ErrNum5 := 0.2
@@ -189,22 +185,18 @@ FishTimer() {
 ScanPass() {
     global BuffText, BuffErr, RestUntil, LastBuff
     global ErrorText, ErrorErr
-    t0 := A_TickCount
     if (FindError(&ex, &ey)) {
         for _, i in [4, 5, 1, 2, 3] {
             if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
-                ScanStat(A_TickCount - t0)
                 LogAction(i, fx, fy, "p1")
                 DoBuffAction(i)
                 return true
             }
         }
-        ScanStat(A_TickCount - t0)
         return false
     }
     for _, i in [4, 5] {
         if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
-            ScanStat(A_TickCount - t0)
             LogAction(i, fx, fy, "p2")
             DoBuffAction(i)
             return true
@@ -212,14 +204,12 @@ ScanPass() {
     }
     for _, i in [1, 2, 3] {
         if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
-            ScanStat(A_TickCount - t0)
             pr := (i != LastBuff) ? "p3" : "p4"
             LogAction(i, fx, fy, pr)
             DoBuffAction(i)
             return true
         }
     }
-    ScanStat(A_TickCount - t0)
     return false
 }
 
@@ -348,26 +338,5 @@ DoBuffAction(i) {
     RestUntil[i] := A_TickCount + (BuffSpace[i] ? RestShort : RestLong)
     if (i = 4 || i = 5) {
         ProtectUntil := A_TickCount + RestLong
-    }
-}
-
-ScanStat(dt) {
-    global ScanCount, ScanTotal, ScanMin, ScanMax
-    ScanCount += 1
-    ScanTotal += dt
-    if (dt < ScanMin) {
-        ScanMin := dt
-    }
-    if (dt > ScanMax) {
-        ScanMax := dt
-    }
-    if (ScanCount >= 200) {
-        avg := ScanTotal / ScanCount
-        line := FormatTime(, "yyyy-MM-dd HH:mm:ss") " scan avg " Round(avg, 1) "ms min " ScanMin "ms max " ScanMax "ms n=" ScanCount "`n"
-        try FileAppend(line, A_ScriptDir "\olr_fishing_log.txt")
-        ScanCount := 0
-        ScanTotal := 0
-        ScanMin := 999999
-        ScanMax := 0
     }
 }
