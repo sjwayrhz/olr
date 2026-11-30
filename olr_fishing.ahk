@@ -60,6 +60,8 @@ BuffSpace := [true, true, true, false, false]
 
 ErrorText := "|<buff4s_error>*80$32.zzzzzk0000A00001TzzzyLzzzzZzzzztTzzzyLzzzzZzjzztTvzzyLyzzzZzjzztTvzzyLyzzzZzjzztTzzry7yzxzZzDz7sTzzzyLzzzzVzzzrtTzzvyLzzzzZzzzztTxzzyLzjjzZzzzztTzXzy7zkTzZzs3ztTy0TyE00006"
 ErrorErr := 0.1
+Disc6 := "|<disc6>*80$12.zwzwzwzw0Q0Q0Q0Q0Q0w0w0wU"
+Disc8 := "|<disc8>*80$12.zwswnwrwDwTwzwzwTwTwDw7wU"
 
 BloodRX1 := 0.30
 BloodRX2 := 0.70
@@ -187,7 +189,7 @@ ScanPass() {
     global ErrorText, ErrorErr
     if (FindError(&ex, &ey)) {
         for _, i in [4, 5, 1, 2, 3] {
-            if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
+            if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 5 || IsReallyEight(fx, fy))) {
                 LogAction(i, fx, fy, "p1")
                 DoBuffAction(i)
                 return true
@@ -196,7 +198,7 @@ ScanPass() {
         return false
     }
     for _, i in [4, 5] {
-        if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i)) {
+        if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 5 || IsReallyEight(fx, fy))) {
             LogAction(i, fx, fy, "p2")
             DoBuffAction(i)
             return true
@@ -318,6 +320,25 @@ IsNearBadSpot(x, y) {
         }
     }
     return false
+}
+
+IsReallyEight(fx, fy) {
+    global Disc8, Disc6
+    x1 := fx + 1
+    y1 := fy - 17
+    x2 := fx + 18
+    y2 := fy
+    dx := 0
+    dy := 0
+    try found8 := FindText(&dx, &dy, x1, y1, x2, y2, 0.3, 0.3, Disc8)
+    if (IsObject(found8) && found8.Length > 0) {
+        return true
+    }
+    try found6 := FindText(&dx, &dy, x1, y1, x2, y2, 0.3, 0.3, Disc6)
+    if (IsObject(found6) && found6.Length > 0) {
+        return false
+    }
+    return true
 }
 
 LogAction(i, fx, fy, label) {
