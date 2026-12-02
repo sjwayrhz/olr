@@ -10,6 +10,7 @@ global Scanning := false
 global RestUntil := [0, 0, 0, 0, 0]
 global ProtectUntil := 0
 global LastBuff := 0
+global WingRestUntil := 0
 
 ErrNum4 := 0.2
 ErrNum5 := 0.2
@@ -67,6 +68,7 @@ Disc8_48 := "|<disc8_48>*80$12.yDwzxznzrzTzDz7z7z3z1zwzU"
 Disc4F3 := "|<disc4f3>*80$12.zy0y0S1CzizizqzqzuzuzszwU"
 Disc4F4 := "|<disc4f4>*80$12.ly0S0S1CzCxYIazm2G48ccvMU"
 Disc8F := "|<disc8f>*80$12.y7QndvlT3h4vCH5B2P1318sWU"
+BuffWingU := "|<buff_wing_U>*80$41.y3yEzzzsLw3zyDU9UDzsy007zy3y00TzsDw07zxlzzU7z07zzaAC0Tzzy0M0zzzw0k9zzzs00vzzz003zzzy00DTzzw00yTzzs03lTzzU070DzyU0Q0Dzk01k0TzU7zU0Ty00k00zs00000Dk000001T000003w000000k000001k000007zzzzzzw"
 
 BloodRX1 := 0.30
 BloodRX2 := 0.70
@@ -77,6 +79,12 @@ BloodText := "|<buff_blood>*125$32.0000000000000M1z07zzzk1zzzw0zzzz0Tzzzk7zzzw0z
 BloodErr := 0.1
 RestShort := 3000
 RestLong := 5000
+WingX1 := 1000
+WingY1 := 600
+WingX2 := 1200
+WingY2 := 720
+WingErr := 0.2
+WingRest := 1000
 
 MemX := [-1, -1, -1, -1, -1]
 MemY := [-1, -1, -1, -1, -1]
@@ -189,9 +197,32 @@ FishTimer() {
     Scanning := false
 }
 
+CheckWing() {
+    global BuffWingU, WingX1, WingY1, WingX2, WingY2, WingErr, WingRest, WingRestUntil
+    if (A_TickCount < WingRestUntil) {
+        return false
+    }
+    wx := 0
+    wy := 0
+    found := 0
+    try found := FindText(&wx, &wy, WingX1, WingY1, WingX2, WingY2, WingErr, WingErr, BuffWingU)
+    if (IsObject(found) && found.Length > 0) {
+        Sleep(Random(0, 500))
+        Send("{U}")
+        WingRestUntil := A_TickCount + WingRest
+        line := FormatTime(, "yyyy-MM-dd HH:mm:ss") " Wing -> U at " wx "," wy " wing`n"
+        try FileAppend(line, A_ScriptDir "\olr_fishing_log.txt")
+        return true
+    }
+    return false
+}
+
 ScanPass() {
     global BuffText, BuffErr, RestUntil, LastBuff
     global ErrorText, ErrorErr
+    if (CheckWing()) {
+        return true
+    }
     if (FindError(&ex, &ey)) {
         for _, i in [4, 5, 1, 2, 3] {
             if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 5 || IsReallyEight(fx, fy)) && (i != 1 || IsReallyFour(fx, fy)) && (i != 2 || IsReallyFive(fx, fy))) {
