@@ -68,7 +68,7 @@ Disc8_48 := "|<disc8_48>*80$12.yDwzxznzrzTzDz7z7z3z1zwzU"
 Disc4F3 := "|<disc4f3>*80$12.zy0y0S1CzizizqzqzuzuzszwU"
 Disc4F4 := "|<disc4f4>*80$12.ly0S0S1CzCxYIazm2G48ccvMU"
 Disc8F := "|<disc8f>*80$12.y7QndvlT3h4vCH5B2P1318sWU"
-BuffThruster := "|<buff_thruster>*80$41.y3yEzzzsLw3zyDU9UDzsy007zy3y00TzsDw07zxlzzU7z07zzaAC0Tzzy0M0zzzw0k9zzzs00vzzz003zzzy00DTzzw00yTzzs03lTzzU070DzyU0Q0Dzk01k0TzU7zU0Ty00k00zs00000Dk000001T000003w000000k000001k000007zzzzzzw"
+BuffThruster := "|<buff_thruster>*80$40.y7wkTzzkTm7zzy1z0zzXk4k7zwS007zy3w00zzkTk0Tzr7zw0zw0zzlX3U7zzz0A0Tzzw0k9zzzk01rzzy00Dzzzk01zzzz00D7zzw01sTzz0070Tzw00s0zzU0703zw0zw03zU0A007w00000DU00000Q000001U000006000000A000000U"
 
 BloodRX1 := 0.30
 BloodRX2 := 0.70
