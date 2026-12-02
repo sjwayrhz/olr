@@ -11,6 +11,7 @@ global RestUntil := [0, 0, 0, 0, 0]
 global ProtectUntil := 0
 global LastBuff := 0
 global ThrusterRestUntil := 0
+global ThrusterLastSearch := 0
 
 ErrNum4 := 0.2
 ErrNum5 := 0.2
@@ -81,6 +82,7 @@ RestShort := 3000
 RestLong := 5000
 ThrusterErr := 0.2
 ThrusterRest := 1000
+ThrusterSearchInterval := 500
 
 MemX := [-1, -1, -1, -1, -1]
 MemY := [-1, -1, -1, -1, -1]
@@ -185,19 +187,31 @@ PlayBloodGone() {
 
 FishTimer() {
     global MasterOn, FishingOn, Scanning
-    if (!MasterOn || !FishingOn || Scanning) {
+    if (!MasterOn || Scanning) {
         return
     }
     Scanning := true
+    if (CheckThruster()) {
+        Scanning := false
+        return
+    }
+    if (!FishingOn) {
+        Scanning := false
+        return
+    }
     ScanPass()
     Scanning := false
 }
 
 CheckThruster() {
-    global BuffThruster, ThrusterErr, ThrusterRest, ThrusterRestUntil
+    global BuffThruster, ThrusterErr, ThrusterRest, ThrusterRestUntil, ThrusterLastSearch, ThrusterSearchInterval
     if (A_TickCount < ThrusterRestUntil) {
         return false
     }
+    if (A_TickCount - ThrusterLastSearch < ThrusterSearchInterval) {
+        return false
+    }
+    ThrusterLastSearch := A_TickCount
     tx := 0
     ty := 0
     found := 0
@@ -216,9 +230,6 @@ CheckThruster() {
 ScanPass() {
     global BuffText, BuffErr, RestUntil, LastBuff
     global ErrorText, ErrorErr
-    if (CheckThruster()) {
-        return true
-    }
     if (FindError(&ex, &ey)) {
         for _, i in [4, 5, 1, 2, 3] {
             if (FindBuff(i, BuffErr[i], &fx, &fy) && CanPress(i) && (i != 5 || IsReallyEight(fx, fy)) && (i != 1 || IsReallyFour(fx, fy)) && (i != 2 || IsReallyFive(fx, fy))) {
